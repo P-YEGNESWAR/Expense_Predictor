@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Predictions{% endblock %}
+{% block content %}
+<div class="topbar">
+  <div>
+    <div class="eyebrow">Machine learning</div>
+    <h1>Next month's forecast</h1>
+  </div>
+</div>
+
+<div class="grid grid-3" style="margin-bottom:20px;">
+  <div class="card">
+    <div class="stat-label">Predicted total</div>
+    <div class="stat-value" style="color:#C08A28;">₹{{ "{:,.0f}".format(prediction.total) }}</div>
+  </div>
+  <div class="card">
+    <div class="stat-label">Method</div>
+    <div class="stat-value" style="font-size:1.1rem;">{{ (prediction.total_method or 'n/a')|replace('_',' ')|capitalize }}</div>
+    <div class="stat-sub">Linear trend when ≥4 months of history, else weighted moving average</div>
+  </div>
+  <div class="card">
+    <div class="stat-label">Confidence</div>
+    <div class="stat-value" style="font-size:1.1rem;">{{ (prediction.total_confidence or 'n/a')|capitalize }}</div>
+  </div>
+</div>
+
+<div class="card ledger-card" style="margin-bottom:20px;">
+  <h3>By category</h3>
+  {% if prediction.by_category %}
+    {% for cat, info in prediction.by_category.items() %}
+    <div class="ledger-row">
+      <div>
+        <div class="cat">{{ cat }}</div>
+        <div class="meta">Past average ₹{{ "{:,.0f}".format(info.avg_past) }} · {{ info.confidence }} confidence</div>
+      </div>
+      <div style="text-align:right;">
+        <div class="amount">₹{{ "{:,.0f}".format(info.prediction) }}</div>
+        {% if info.trend == 'rising' %}
+          <span class="badge badge-coral">Rising</span>
+        {% elif info.trend == 'falling' %}
+          <span class="badge badge-teal">Falling</span>
+        {% else %}
+          <span class="badge badge-gold">Stable</span>
+        {% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  {% else %}
+    <div class="empty-state">Log expenses across a couple of months to see per-category forecasts.</div>
+  {% endif %}
+</div>
+
+{% if prediction.alerts %}
+<div class="card" style="margin-bottom:20px;">
+  <h3>Alerts</h3>
+  <ul class="alert-list">
+    {% for a in prediction.alerts %}<li>{{ a }}</li>{% endfor %}
+  </ul>
+</div>
+{% endif %}
+
+{% if backtest %}
+<div class="card">
+  <h3>Model quality check</h3>
+  <p class="stat-sub" style="margin-bottom:10px;">
+    We held out your most recent month, predicted it from everything before it, and compared:
+  </p>
+  <div class="ledger-row">
+    <div class="cat">Predicted</div>
+    <div class="amount">₹{{ "{:,.0f}".format(backtest.predicted) }}</div>
+  </div>
+  <div class="ledger-row">
+    <div class="cat">Actual</div>
+    <div class="amount">₹{{ "{:,.0f}".format(backtest.actual) }}</div>
+  </div>
+  <div class="ledger-row">
+    <div class="cat">Absolute error</div>
+    <div class="amount">₹{{ "{:,.0f}".format(backtest.absolute_error) }}</div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

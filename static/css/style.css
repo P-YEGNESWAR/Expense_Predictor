@@ -1,0 +1,294 @@
+/* ============================================================
+   Design tokens
+   Palette   : Ink #10192B, Paper #F6F3EC, Teal #0F6E62,
+               Gold #C08A28, Coral #C0524A, Slate #6B7280
+   Type      : Fraunces (display) / Inter (body) / IBM Plex Mono (figures)
+   Signature : ledger "stub" cards with a perforated edge + line-item rows
+   ============================================================ */
+
+:root {
+  --ink: #10192B;
+  --ink-soft: #1B2740;
+  --paper: #F6F3EC;
+  --paper-raised: #FFFFFF;
+  --teal: #0F6E62;
+  --teal-dim: #0F6E6222;
+  --gold: #C08A28;
+  --coral: #C0524A;
+  --coral-dim: #C0524A1a;
+  --slate: #6B7280;
+  --line: #DEDACD;
+  --text: #1F2430;
+  --radius: 10px;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--paper);
+  color: var(--text);
+  font-family: 'Inter', -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4 {
+  font-family: 'Fraunces', Georgia, serif;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  margin: 0 0 6px 0;
+}
+
+.mono, .amount, td.amount, .stat-value {
+  font-family: 'IBM Plex Mono', monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+a { color: inherit; text-decoration: none; }
+
+/* ---------------------------------------------------------- layout shell */
+.app-shell {
+  display: flex;
+  min-height: 100vh;
+}
+
+.sidebar {
+  width: 230px;
+  flex-shrink: 0;
+  background: var(--ink);
+  color: #E8E6DE;
+  padding: 28px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.brand {
+  font-family: 'Fraunces', serif;
+  font-size: 1.25rem;
+  color: #fff;
+  margin-bottom: 4px;
+}
+.brand .dot { color: var(--gold); }
+.brand-sub {
+  font-size: 0.72rem;
+  color: #8B93A8;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-bottom: 28px;
+}
+
+.nav-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 0.92rem;
+  color: #C7CCDA;
+  margin-bottom: 2px;
+}
+.nav-link:hover { background: var(--ink-soft); color: #fff; }
+.nav-link.active { background: var(--teal); color: #fff; }
+
+.sidebar-footer {
+  margin-top: auto;
+  font-size: 0.78rem;
+  color: #6E7690;
+  border-top: 1px solid #29334D;
+  padding-top: 14px;
+}
+
+.main {
+  flex: 1;
+  padding: 34px 42px;
+  max-width: 1180px;
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 28px;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.eyebrow {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--slate);
+}
+
+/* ---------------------------------------------------------------- cards */
+.card {
+  background: var(--paper-raised);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 22px 24px;
+  position: relative;
+}
+
+/* signature: perforated ledger-stub edge on the left of key cards */
+.ledger-card {
+  border-left: none;
+  padding-left: 28px;
+}
+.ledger-card::before {
+  content: "";
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 14px;
+  background-image: radial-gradient(circle, var(--paper) 2px, transparent 2.2px);
+  background-size: 14px 14px;
+  background-position: -2px 4px;
+  border-right: 1px dashed var(--line);
+}
+
+.grid {
+  display: grid;
+  gap: 18px;
+}
+.grid-3 { grid-template-columns: repeat(3, 1fr); }
+.grid-2 { grid-template-columns: 2fr 1fr; }
+
+@media (max-width: 900px) {
+  .grid-3, .grid-2 { grid-template-columns: 1fr; }
+  .app-shell { flex-direction: column; }
+  .sidebar { width: 100%; flex-direction: row; align-items: center; flex-wrap: wrap; }
+  .sidebar-footer { display: none; }
+  .main { padding: 22px; }
+}
+
+.stat-label {
+  font-size: 0.76rem;
+  color: var(--slate);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 8px;
+}
+.stat-value {
+  font-size: 1.7rem;
+  font-weight: 600;
+}
+.stat-sub { font-size: 0.8rem; color: var(--slate); margin-top: 4px; }
+
+.badge {
+  display: inline-block;
+  font-size: 0.72rem;
+  padding: 2px 9px;
+  border-radius: 20px;
+  font-weight: 600;
+}
+.badge-teal { background: var(--teal-dim); color: var(--teal); }
+.badge-coral { background: var(--coral-dim); color: var(--coral); }
+.badge-gold { background: #C08A2822; color: var(--gold); }
+
+/* ------------------------------------------------------------- ledger rows */
+.ledger-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 11px 0;
+  border-bottom: 1px dashed var(--line);
+  font-size: 0.92rem;
+}
+.ledger-row:last-child { border-bottom: none; }
+.ledger-row .cat { font-family: 'Fraunces', serif; font-weight: 500; }
+.ledger-row .meta { color: var(--slate); font-size: 0.78rem; }
+
+/* -------------------------------------------------------------- buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 18px;
+  border-radius: 8px;
+  border: none;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: 'Inter', sans-serif;
+}
+.btn-primary { background: var(--teal); color: #fff; }
+.btn-primary:hover { background: #0c5a50; }
+.btn-outline { background: transparent; border: 1px solid var(--line); color: var(--text); }
+.btn-outline:hover { border-color: var(--teal); color: var(--teal); }
+.btn-danger { background: transparent; color: var(--coral); border: 1px solid var(--coral-dim); }
+.btn-sm { padding: 6px 12px; font-size: 0.8rem; }
+
+/* --------------------------------------------------------------- forms */
+label { display: block; font-size: 0.82rem; color: var(--slate); margin: 14px 0 6px; }
+input, select, textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.92rem;
+  background: #fff;
+  color: var(--text);
+}
+input:focus, select:focus, textarea:focus {
+  outline: 2px solid var(--teal);
+  outline-offset: 1px;
+  border-color: var(--teal);
+}
+
+.auth-shell {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--ink);
+}
+.auth-card {
+  width: 380px;
+  background: var(--paper-raised);
+  border-radius: 12px;
+  padding: 36px 34px;
+}
+
+.flash {
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  margin-bottom: 14px;
+}
+.flash-success { background: var(--teal-dim); color: var(--teal); }
+.flash-danger { background: var(--coral-dim); color: var(--coral); }
+.flash-info { background: #C08A2822; color: var(--gold); }
+
+table { width: 100%; border-collapse: collapse; }
+th {
+  text-align: left;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--slate);
+  border-bottom: 1px solid var(--line);
+  padding: 8px 6px;
+}
+td { padding: 12px 6px; border-bottom: 1px dashed var(--line); font-size: 0.9rem; }
+td.amount { text-align: right; }
+th.amount { text-align: right; }
+
+.alert-list { list-style: none; padding: 0; margin: 0; }
+.alert-list li {
+  padding: 10px 12px;
+  background: var(--coral-dim);
+  color: #8A392F;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  margin-bottom: 8px;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 40px 20px;
+  color: var(--slate);
+}
+
+.pagination { display: flex; gap: 8px; margin-top: 18px; }

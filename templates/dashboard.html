@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="topbar">
+  <div>
+    <div class="eyebrow">Overview</div>
+    <h1>Good to see you, {{ current_user.name.split(' ')[0] }}</h1>
+  </div>
+  <a href="{{ url_for('add_expense') }}" class="btn btn-primary">+ Add expense</a>
+</div>
+
+<div class="grid grid-3" style="margin-bottom:20px;">
+  <div class="card">
+    <div class="stat-label">This month, so far</div>
+    <div class="stat-value">₹{{ "{:,.0f}".format(this_month_total) }}</div>
+    <div class="stat-sub">{{ total_expenses_count }} entries logged total</div>
+  </div>
+  <div class="card">
+    <div class="stat-label">Predicted next month</div>
+    <div class="stat-value" style="color:#C08A28;">₹{{ "{:,.0f}".format(prediction.total) }}</div>
+    <div class="stat-sub">
+      {% if prediction.total_confidence %}
+        {{ prediction.total_confidence|capitalize }} confidence · {{ prediction.total_method|replace('_',' ') }}
+      {% else %}Add more history to improve this{% endif %}
+    </div>
+  </div>
+  <div class="card">
+    <div class="stat-label">Monthly income</div>
+    <div class="stat-value">₹{{ "{:,.0f}".format(current_user.monthly_income) }}</div>
+    <div class="stat-sub">Used only to gauge prediction risk</div>
+  </div>
+</div>
+
+<div class="grid grid-2" style="align-items:start;">
+  <div class="card">
+    <h3>Spending history &amp; forecast</h3>
+    <p class="stat-sub" style="margin-bottom:14px;">Monthly totals, with next month's model prediction shown as the final bar.</p>
+    <canvas id="historyChart" height="130"></canvas>
+  </div>
+
+  <div class="card ledger-card">
+    <h3>Recent entries</h3>
+    {% if expenses %}
+      {% for e in expenses %}
+      <div class="ledger-row">
+        <div>
+          <div class="cat">{{ e.category }}</div>
+          <div class="meta">{{ e.date.strftime('%d %b %Y') }}{% if e.description %} · {{ e.description }}{% endif %}</div>
+        </div>
+        <div class="amount">₹{{ "{:,.0f}".format(e.amount) }}</div>
+      </div>
+      {% endfor %}
+    {% else %}
+      <div class="empty-state">No entries yet. <a href="{{ url_for('add_expense') }}" style="color:#0F6E62;">Add your first one →</a></div>
+    {% endif %}
+  </div>
+</div>
+
+{% if prediction.alerts %}
+<div class="card" style="margin-top:20px;">
+  <h3>Alerts</h3>
+  <ul class="alert-list">
+    {% for a in prediction.alerts %}
+      <li>{{ a }}</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endif %}
+
+<script>
+const history = {{ prediction.history|tojson }};
+const labels = Object.keys(history);
+const values = Object.values(history);
+labels.push("Next (predicted)");
+values.push({{ prediction.total }});
+
+const bg = values.map((_, i) => i === values.length - 1 ? '#C08A28' : '#0F6E62');
+
+new Chart(document.getElementById('historyChart'), {
+  type: 'bar',
+  data: {
+    labels: labels,
+    datasets: [{ label: 'Total spending (₹)', data: values, backgroundColor: bg, borderRadius: 4 }]
+  },
+  options: {
+    plugins: { legend: { display: false } },
+    scales: { y: { beginAtZero: true, grid: { color: '#EDEAE0' } }, x: { grid: { display: false } } }
+  }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Budgets{% endblock %}
+{% block content %}
+<div class="topbar">
+  <div>
+    <div class="eyebrow">Set limits</div>
+    <h1>Budgets</h1>
+  </div>
+</div>
+
+<div class="grid grid-2" style="align-items:start;">
+  <div class="card ledger-card">
+    <h3>This month vs. budget</h3>
+    {% set any_budget = existing|length > 0 %}
+    {% if any_budget %}
+      {% for cat, limit in existing.items() %}
+        {% set spent = spend_this_month.get(cat, 0) %}
+        {% set pct = (spent / limit * 100) if limit else 0 %}
+        <div class="ledger-row">
+          <div>
+            <div class="cat">{{ cat }}</div>
+            <div class="meta">₹{{ "{:,.0f}".format(spent) }} of ₹{{ "{:,.0f}".format(limit) }}</div>
+          </div>
+          <div>
+            {% if pct >= 100 %}
+              <span class="badge badge-coral">Over budget</span>
+            {% elif pct >= 80 %}
+              <span class="badge badge-gold">{{ pct|round|int }}%</span>
+            {% else %}
+              <span class="badge badge-teal">{{ pct|round|int }}%</span>
+            {% endif %}
+          </div>
+        </div>
+      {% endfor %}
+    {% else %}
+      <div class="empty-state">No budgets set yet. Use the form to set your first limit.</div>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h3>Set / update a budget</h3>
+    <form method="POST">
+      <label for="category">Category</label>
+      <select name="category" id="category">
+        {% for c in categories %}
+          <option value="{{ c }}" {% if existing.get(c) %}selected{% endif %}>{{ c }}</option>
+        {% endfor %}
+      </select>
+      <label for="monthly_limit">Monthly limit (₹)</label>
+      <input type="number" step="0.01" min="0" name="monthly_limit" id="monthly_limit" required>
+      <button type="submit" class="btn btn-primary" style="margin-top:22px;">Save budget</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

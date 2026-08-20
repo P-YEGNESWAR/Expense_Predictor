@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Log in{% endblock %}
+{% block auth_content %}
+<div class="auth-shell">
+  <div class="auth-card">
+    <div class="eyebrow">Ledger · ML</div>
+    <h2>Welcome back</h2>
+    <p style="color:#6B7280;font-size:0.88rem;margin-top:0;">Log in to your expense ledger.</p>
+    <form method="POST">
+      <label for="email">Email</label>
+      <input type="email" name="email" id="email" required>
+      <label for="password">Password</label>
+      <input type="password" name="password" id="password" required>
+      <button type="submit" class="btn btn-primary" style="width:100%;margin-top:22px;justify-content:center;">Log in</button>
+    </form>
+    <p style="font-size:0.85rem;margin-top:18px;color:#6B7280;">
+      New here? <a href="{{ url_for('register') }}" style="color:#0F6E62;font-weight:600;">Create an account</a>
+    </p>
+  </div>
+</div>
+{% endblock %}
